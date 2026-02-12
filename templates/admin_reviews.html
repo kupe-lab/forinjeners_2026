@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Админ-панель отзывов — C&i{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        .admin-reviews-container {
+            max-width: 1200px;
+            margin: 120px auto 50px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+        .reviews-list {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .reviews-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        .review-item {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .review-item:hover {
+            background: #f8f9fa;
+        }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .review-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .review-date {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        .review-rating {
+            color: #f39c12;
+            margin: 8px 0;
+            font-size: 1.3em;
+        }
+        .review-message {
+            line-height: 1.6;
+            color: #34495e;
+        }
+        .review-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+        }
+        .approve-btn {
+            background: #28a745;
+            color: white;
+        }
+        .admin-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .admin-panel a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .admin-panel a:hover {
+            text-decoration: underline;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="admin-reviews-container">
+        <div class="reviews-list">
+            <div class="reviews-header">
+                <h2>Управление отзывами</h2>
+            </div>
+            
+            {% if reviews %}
+                {% for review in reviews %}
+                    <div class="review-item">
+                        <div class="review-header">
+                            <div class="review-name">{{ review.name }}</div>
+                            <div class="review-date">
+                                {{ review.created_at.strftime('%d.%m.%Y %H:%M') }}
+                            </div>
+                        </div>
+                        <div class="review-rating">
+                            {% for i in range(review.rating) %}★{% endfor %}
+                            {% for i in range(5 - review.rating) %}☆{% endfor %}
+                        </div>
+                        <div class="review-message">
+                            {{ review.message }}
+                        </div>
+                        <div class="review-actions">
+                            {% if review.status == 'approved' %}
+                                <form action="{{ url_for('delete_review', id=review.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="action-btn delete-btn" onclick="return confirm('Удалить отзыв?')">Удалить</button>
+                                </form>
+                            {% else %}
+                                <form action="{{ url_for('approve_review', id=review.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="action-btn approve-btn">Одобрить</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div style="padding: 40px; text-align: center; color: #7f8c8d;">
+                    <p>Пока нет отзывов</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="admin-panel">
+            <h3>Панель администратора</h3>
+            <div style="margin-top: 20px;">
+                <a href="{{ url_for('admin_chat_panel') }}">💬 Чат поддержки</a><br>
+                <a href="{{ url_for('admin_video_history') }}">📹 История видео</a><br>
+                <a href="{{ url_for('admin_video_stats') }}">📈 Статистика видео</a><br>
+                <a href="{{ url_for('db_viewer') }}">🔍 Просмотр БД</a><br>
+                <a href="{{ url_for('admin_logout') }}">🚪 Выйти</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

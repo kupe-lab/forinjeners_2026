@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Просмотр базы данных — C&i</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .db-container {
+            max-width: 1400px;
+            margin: 120px auto 50px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+        
+        .tables-list {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .table-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .table-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .table-item.active {
+            background: #e7f3ff;
+            border-left: 5px solid #667eea;
+            font-weight: bold;
+        }
+        
+        .table-item .count {
+            color: #6c757d;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+        
+        .data-table {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            height: 700px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .search-bar input {
+            padding: 10px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            width: 100%;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .pagination button {
+            padding: 8px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .admin-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .admin-panel a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        
+        .admin-panel a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">C&i</div>
+                <div class="nav-links">
+                    <a href="{{ url_for('index') }}">Главная</a>
+                    <a href="#features">Услуги</a>
+                    <a href="{{ url_for('help_page') }}">Помощь</a>
+                    <a href="{{ url_for('reviews_page') }}">Отзывы</a>
+                    <a href="{{ url_for('contacts') }}">Контакты</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Панель администратора -->
+    {% if session.get('admin_logged_in') %}
+        <div class="admin-panel">
+            👨‍💼 <strong>Вы вошли как администратор</strong>
+            <a href="{{ url_for('admin_logout') }}">Выйти</a> |
+            <a href="{{ url_for('admin_reviews') }}">📊 Админ-панель отзывов</a> |
+            <a href="{{ url_for('admin_chat_panel') }}">💬 Чат поддержки</a> |
+            <a href="{{ url_for('db_viewer') }}">🔍 Просмотр БД</a>
+        </div>
+    {% else %}
+        <div style="text-align: center; margin-bottom: 20px;">
+            <a href="{{ url_for('admin_login') }}" style="color: #667eea; text-decoration: none;">
+                🔑 Войти для просмотра базы данных
+            </a>
+        </div>
+    {% endif %}
+    
+    <div class="db-container">
+        <div class="tables-list">
+            <div class="table-item active" data-table="reviews">
+                <strong>Отзывы</strong> <span class="count">({{ total_reviews }})</span>
+            </div>
+            <div class="table-item" data-table="chat_messages">
+                <strong>Сообщения чата</strong> <span class="count">({{ total_chat }})</span>
+            </div>
+        </div>
+        
+        <div class="data-table">
+            <div class="table-header">
+                <h2>Таблица: <span id="current-table">reviews</span></h2>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Поиск...">
+                </div>
+            </div>
+            
+            <div class="table-content" id="tableContent">
+                <!-- Таблица будет загружена через JS -->
+            </div>
+            
+            <div class="pagination" id="pagination">
+                <!-- Пагинация будет загружена через JS -->
+            </div>
+        </div>
+    </div>
+
+    <div class="feature-card2" style="margin-top: 80px;">
+        <a href="{{ url_for('index') }}" class="color2">На главную</a>
+    </div>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3>C&i</h3>
+                    <p>Проверка маркировки рекламного материала</p>
+                </div>
+                <div>
+                    <h4>Ссылки</h4>
+                    <a href="{{ url_for('index') }}">Главная</a><br>
+                    <a href="#features">Услуги</a><br>
+                    <a href="{{ url_for('help_page') }}">Помощь</a><br>
+                    <a href="{{ url_for('contacts') }}">Контакты</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tables = ['reviews', 'chat_messages'];
+            let currentTable = 'reviews';
+            let currentPage = 1;
+            const itemsPerPage = 20;
+            
+            // Загрузка данных
+            function loadTableData() {
+                fetch(`/db/table/${currentTable}?page=${currentPage}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            renderTable(data);
+                            renderPagination(data.totalPages);
+                        }
+                    });
+            }
+            
+            function renderTable(data) {
+                const tableContent = document.getElementById('tableContent');
+                tableContent.innerHTML = '';
+                
+                if (data.rows.length === 0) {
+                    tableContent.innerHTML = '<p style="padding: 20px; text-align: center;">Нет данных</p>';
+                    return;
+                }
+                
+                // Создаем таблицу
+                const table = document.createElement('table');
+                
+ // Заголовки
+                const thead = document.createElement('thead');
+                const headerRow = document.createElement('tr');
+                
+                Object.keys(data.rows[0]).forEach(key => {
+                    const th = document.createElement('th');
+                    th.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+                    headerRow.appendChild(th);
+                });
+                
+                thead.appendChild(headerRow);
+                table.appendChild(thead);
+                
+                // Данные
+                const tbody = document.createElement('tbody');
+                
+                data.rows.forEach(row => {
+                    const tr = document.createElement('tr');
+                    
+                    Object.values(row).forEach(value => {
+                        const td = document.createElement('td');
+                        td.textContent = value;
+                        tr.appendChild(td);
+                    });
+                    
+                    tbody.appendChild(tr);
+                });
+                
+                table.appendChild(tbody);
+                tableContent.appendChild(table);
+            }
+            
+            function renderPagination(totalPages) {
+                const pagination = document.getElementById('pagination');
+                pagination.innerHTML = '';
+                
+                if (totalPages <= 1) return;
+                
+                // Кнопка "Предыдущая"
+                if (currentPage > 1) {
+                    const prevBtn = document.createElement('button');
+                    prevBtn.textContent = '←';
+                    prevBtn.onclick = () => {
+                        currentPage--;
+                        loadTableData();
+                    };
+                    pagination.appendChild(prevBtn);
+                }
+                
+                // Страницы
+                for (let i = 1; i <= totalPages; i++) {
+                    const pageBtn = document.createElement('button');
+                    pageBtn.textContent = i;
+                    if (i === currentPage) {
+                        pageBtn.classList.add('active');
+                    }
+                    pageBtn.onclick = () => {
+                        currentPage = i;
+                        loadTableData();
+                    };
+                    pagination.appendChild(pageBtn);
+                }
+                
+                // Кнопка "Следующая"
+                if (currentPage < totalPages) {
+                    const nextBtn = document.createElement('button');
+                    nextBtn.textContent = '→';
+                    nextBtn.onclick = () => {
+                        currentPage++;
+                        loadTableData();
+                    };
+                    pagination.appendChild(nextBtn);
+                }
+            }
+            
+            // Переключение таблиц
+            document.querySelectorAll('.table-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.table-item').forEach(i => {
+                        i.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    currentTable = this.getAttribute('data-table');
+                    currentPage = 1;
+                    document.getElementById('current-table').textContent = currentTable;
+                    loadTableData();
+                });
+            });
+            
+            // Поиск
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                // Реализация поиска будет добавлена позже
+                console.log('Поиск:', e.target.value);
+            });
+            
+            // Инициализация
+            loadTableData();
+        });
+    </script>
+</body>
+</html>

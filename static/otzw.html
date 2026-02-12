@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отзывы — C&i</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .reviews-container {
+            max-width: 900px;
+            margin: 120px auto 50px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .review-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .review-name {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        .review-date {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+        }
+        .review-rating {
+            color: #f39c12;
+            margin: 8px 0;
+            font-size: 1.3em;
+        }
+        .review-message {
+            line-height: 1.6;
+            color: #34495e;
+        }
+        .no-reviews {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 40px;
+            font-size: 1.1em;
+            background: white;
+            border-radius: 10px;
+        }
+        .add-review-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        .add-review-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .admin-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .admin-panel a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff4757;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 0;
+            margin-left: 10px;
+            transition: transform 0.2s;
+        }
+        .delete-btn:hover {
+            transform: scale(1.3);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">C&i</div>
+                <div class="nav-links">
+                    <a href="{{ url_for('index') }}">Главная</a>
+                    <a href="#features">Услуги</a>
+                    <a href="{{ url_for('help_page') }}">Помощь</a>
+                    <a href="{{ url_for('reviews_page') }}">Отзывы</a>
+                    <a href="{{ url_for('contacts') }}">Контакты</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="reviews-container">
+        <h1 style="text-align: center; margin-bottom: 30px;">Отзывы наших клиентов</h1>
+        
+        <!-- Панель администратора -->
+        {% if session.get('admin_logged_in') %}
+            <div class="admin-panel">
+                👨‍💼 <strong>Вы вошли как администратор</strong>
+                <a href="{{ url_for('admin_logout') }}">Выйти</a>
+            </div>
+        {% else %}
+            <div style="text-align: center; margin-bottom: 20px;">
+                <a href="{{ url_for('admin_login') }}" style="color: #667eea; text-decoration: none;">
+                    🔑 Войти для удаления отзывов
+                </a>
+            </div>
+        {% endif %}
+        <div class="admin-panel">
+    👨‍💼      <strong>Вы вошли как администратор</strong>
+                <a href="{{ url_for('admin_logout') }}">Выйти</a> |
+                <a href="{{ url_for('admin_reviews') }}">📊 Админ-панель</a>
+        </div>
+        
+        {% if reviews %}
+            {% for review in reviews %}
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-name">{{ review.name }}</div>
+                        <div class="review-date">
+                            {{ review.created_at.strftime('%d.%m.%Y') }}
+                            {% if session.get('admin_logged_in') %}
+                                <form action="{{ url_for('delete_review', id=review.id) }}" method="POST" style="display: inline; margin-left: 10px;">
+                                    <button type="submit" class="delete-btn" title="Удалить отзыв" onclick="return confirm('Удалить этот отзыв?')">🗑️</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="review-rating">
+                        {% for i in range(review.rating) %}★{% endfor %}
+                        {% for i in range(5 - review.rating) %}☆{% endfor %}
+                    </div>
+                    <div class="review-message">
+                        {{ review.message }}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-reviews">
+                <p>Пока нет отзывов. Будьте первым!</p>
+            </div>
+        {% endif %}
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{{ url_for('reviews') }}" class="add-review-btn">
+                ➕ Оставить свой отзыв
+            </a>
+        </div>
+    </div>
+
+    <div class="feature-card2">
+        <a href="{{ url_for('index') }}" class="color2">На главную</a>
+    </div>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3>C&i</h3>
+                    <p>Проверка маркировки рекламного материала</p>
+                </div>
+                <div>
+                    <h4>Ссылки</h4>
+                    <a href="{{ url_for('index') }}">Главная</a><br>
+                    <a href="#features">Услуги</a><br>
+                    <a href="{{ url_for('help_page') }}">Помощь</a><br>
+                    <a href="{{ url_for('contacts') }}">Контакты</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

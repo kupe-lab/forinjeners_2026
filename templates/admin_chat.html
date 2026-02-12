@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель чата поддержки — C&i</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-chat-container {
+            max-width: 1200px;
+            margin: 120px auto 50px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+        
+        .chat-list {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            height: 700px;
+            overflow-y: auto;
+        }
+        
+        .chat-list-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        
+        .chat-list-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .chat-list-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .chat-list-item.unread {
+            background: #e7f3ff;
+            font-weight: bold;
+        }
+        
+        .chat-list-item .sender {
+            display: block;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .chat-list-item .role {
+            font-size: 0.85em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .chat-list-item .preview {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .chat-list-item .timestamp {
+            font-size: 0.8em;
+            color: #adb5bd;
+            margin-top: 5px;
+        }
+        
+        .unread-count-badge {
+            background: #ff4757;
+            color: white;
+            border-radius: 10px;
+            padding: 2px 8px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        
+        .chat-area {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 700px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+        
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 80%;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+        
+        .user-message {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .admin-message {
+            background: #e9ecef;
+            color: #495057;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+        }
+        
+        .message-sender {
+            font-weight: bold;
+        }
+        
+        .user-message .message-sender {
+            color: #e3f2fd;
+        }
+        
+        .admin-message .message-sender {
+            color: #6c757d;
+        }
+        
+        .message-role {
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+        
+        .message-timestamp {
+            font-size: 0.75em;
+            opacity: 0.6;
+        }
+        
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .chat-input-area textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 10px;
+            outline: none;
+            font-size: 16px;
+            resize: none;
+            height: 80px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        
+        .chat-input-area textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .send-message-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .send-message-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .no-selection {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #6c757d;
+            font-size: 1.2em;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .admin-header h1 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+        }
+        
+        .logout-btn {
+            background: #6c757d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">C&i</div>
+                <div class="nav-links">
+                    <a href="{{ url_for('index') }}">Главная</a>
+                    <a href="#features">Услуги</a>
+                    <a href="{{ url_for('help_page') }}">Помощь</a>
+                    <a href="{{ url_for('reviews_page') }}">Отзывы</a>
+                    <a href="{{ url_for('contacts') }}">Контакты</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="admin-header">
+            <h1>💬 Админ-панель чата поддержки</h1>
+            <div class="admin-actions">
+                <button onclick="refreshChat()" class="action-btn refresh-btn">🔄 Обновить</button>
+                <a href="{{ url_for('admin_logout') }}" class="action-btn logout-btn">🚪 Выйти</a>
+            </div>
+        </div>
+        
+        <div class="admin-chat-container">
+            <!-- Список пользователей -->
+            <div class="chat-list">
+                <div class="chat-list-header">
+                    <h3>Пользователи</h3>
+                </div>
+                <div id="usersList">
+                    <!-- Список будет загружен через JS -->
+                </div>
+            </div>
+            
+            <!-- Область чата -->
+            <div class="chat-area">
+                <div id="chatMessages" class="chat-messages">
+                    <div class="no-selection">
+                        Выберите пользователя для просмотра переписки
+                    </div>
+                </div>
+                <div class="chat-input-area" id="adminInputArea" style="display: none;">
+                    <textarea id="adminMessage" placeholder="Введите ответ..."></textarea>
+                    <button onclick="sendAdminMessage()" class="send-message-btn">Отправить ответ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3>C&i</h3>
+                    <p>Проверка маркировки рекламного материала</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let currentUserId = null;
+        let allMessages = [];
+        let unreadCount = 0;
+
+        // Загружаем сообщения при открытии страницы
+        loadChatData();
+
+        // Автоматическое обновление каждые 5 секунд
+        setInterval(loadChatData, 5000);
+
+        function loadChatData() {
+            Promise.all([
+                fetch('/chat/get_messages').then(r => r.json()),
+                fetch('/chat/admin/unread_count').then(r => r.json())
+            ])
+            .then(([messagesData, unreadData]) => {
+                if (messagesData.success) {
+                    allMessages = messagesData.messages;
+                    renderUsersList();
+                    
+                    // Если выбран пользователь, обновляем чат
+                    if (currentUserId) {
+                        renderChat(currentUserId);
+                    }
+                }
+                
+                if (unreadData.success) {
+                    unreadCount = unreadData.unread_count;
+                    updateUnreadBadge();
+                }
+            })
+            .catch(error => console.error('Ошибка загрузки данных:', error));
+        }
+
+        function renderUsersList() {
+            const usersList = document.getElementById('usersList');
+            
+            // Группируем сообщения по пользователям
+            const users = {};
+            allMessages.forEach(msg => {
+                if (msg.sender_type === 'user') {
+                    const key = `${msg.sender_name}_${msg.user_role}`;
+                    if (!users[key]) {
+                        users[key] = {
+                            name: msg.sender_name,
+                            role: msg.user_role,
+                            lastMessage: msg.message,
+                            timestamp: msg.timestamp,
+                            unread: !msg.is_read
+                        };
+                    }
+                }
+            });
+            
+            // Сортируем по времени последнего сообщения
+            const sortedUsers = Object.values(users).sort((a, b) => 
+                new Date(b.timestamp) - new Date(a.timestamp)
+            );
+            
+            usersList.innerHTML = sortedUsers.map(user => `
+                <div class="chat-list-item ${user.unread ? 'unread' : ''}" 
+                     onclick="selectUser('${user.name}', '${user.role}')">
+                    <span class="sender">${user.name}</span>
+                    <span class="role">👤 ${user.role}</span>
+                    <div class="preview">${user.lastMessage}</div>
+                    <div class="timestamp">${user.timestamp}</div>
+                    ${user.unread ? '<span class="unread-count-badge">новое</span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function selectUser(name, role) {
+            currentUserId = `${name}_${role}`;
+            renderChat(currentUserId);
+            
+            // Отмечаем сообщения как прочитанные
+            allMessages
+                .filter(msg => msg.sender_name === name && msg.user_role === role)
+                .forEach(msg => {
+                    if (!msg.is_read) {
+                        fetch(`/chat/admin/mark_read/${msg.id}`, { method: 'POST' });
+                    }
+                });
+        }
+
+        function renderChat(userId) {
+            const [name, role] = userId.split('_');
+            const chatMessages = document.getElementById('chatMessages');
+            const adminInputArea = document.getElementById('adminInputArea');
+            
+            // Фильтруем сообщения этого пользователя
+            const userMessages = allMessages.filter(msg => 
+                msg.sender_name === name && msg.user_role === role
+            );
+            
+            chatMessages.innerHTML = userMessages.map(msg => {
+                const roleEmoji = {
+                    'пользователь': '👤',
+                    'повар': '👨‍🍳',
+                    'ученик': '🎓',
+                    'администратор': '👨‍💼'
+                };
+                
+                return `
+                    <div class="chat-message ${msg.sender_type}-message">
+                        <div class="message-header">
+                            <span class="message-sender">${msg.sender_name}</span>
+                            <span class="message-timestamp">${msg.timestamp}</span>
+                        </div>
+                        <div class="message-role">${roleEmoji[msg.user_role] || ''} ${msg.user_role}</div>
+                        <div class="message-text">${msg.message}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            adminInputArea.style.display = 'block';
+            scrollToBottom();
+        }
+
+        function sendAdminMessage() {
+            const message = document.getElementById('adminMessage').value.trim();
+            
+            if (message) {
+                fetch('/chat/admin/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: message })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('adminMessage').value = '';
+                        loadChatData();
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка отправки:', error);
+                    alert('Произошла ошибка при отправке сообщения');
+                });
+            }
+        }
+
+        function refreshChat() {
+            loadChatData();
+            alert('Чат обновлён!');
+        }
+
+        function updateUnreadBadge() {
+            // Можно добавить бейдж в заголовок страницы
+            if (unreadCount > 0) {
+                document.title = `💬 (${unreadCount}) Админ-панель чата — C&i`;
+            } else {
+                document.title = '💬 Админ-панель чата — C&i';
+            }
+        }
+
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}C&i{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+        /* Стили для кнопки админа - В ПРАВОМ НИЖНЕМ УГЛУ */
+        .admin-login-container {
+            position: fixed;
+            bottom: 80px; /* Поднято выше кнопки "На главную" */
+            right: 20px;
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            pointer-events: auto;
+        }
+        
+        .admin-login-btn,
+        .admin-logout-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100001;
+            position: relative;
+            min-width: 220px;
+            text-align: center;
+            font-size: 15px;
+        }
+        
+        .admin-login-btn:hover,
+        .admin-logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        /* Стили для кнопки "На главную" - ВНИЗУ ПОСЕРЕДИНЕ */
+        .feature-card2 {
+            margin-top: 40px !important;
+            margin-bottom: 30px !important;
+            text-align: center;
+        }
+        
+        .color2 {
+            display: inline-block;
+            padding: 14px 35px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+            text-decoration: none !important;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            z-index: 99999;
+            position: relative;
+        }
+        
+        .color2:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+            background: linear-gradient(135deg, #5568d3 0%, #6a3cba 100%);
+        }
+        
+        /* Дополнительный отступ внизу для видимости кнопок */
+        body {
+            padding-bottom: 150px;
+        }
+        
+        /* Для мобильных устройств */
+        @media (max-width: 768px) {
+            .admin-login-container {
+                bottom: 100px;
+                right: 15px;
+            }
+            
+            .admin-login-btn,
+            .admin-logout-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+                min-width: 180px;
+            }
+            
+            .color2 {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+            
+            body {
+                padding-bottom: 180px;
+            }
+        }
+    </style>
+    
+    {% block extra_styles %}{% endblock %}
+</head>
+<body>
+    <!-- Кнопка входа/выхода админа - В ПРАВОМ НИЖНЕМ УГЛУ -->
+    <div class="admin-login-container">
+        {% if not session.get('admin_logged_in') %}
+            <a href="{{ url_for('admin_login') }}" class="admin-login-btn">
+                👨‍💼 Войти как админ
+            </a>
+        {% else %}
+            <a href="{{ url_for('admin_logout') }}" class="admin-logout-btn">
+                👨‍💼 Выход (админ)
+            </a>
+        {% endif %}
+    </div>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">C&i</div>
+                <div class="nav-links">
+                    <a href="{{ url_for('index') }}">Главная</a>
+                    <a href="#features">Услуги</a>
+                    <a href="{{ url_for('help_page') }}">Помощь</a>
+                    <a href="{{ url_for('reviews_page') }}">Отзывы</a>
+                    <a href="{{ url_for('contacts') }}">Контакты</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Кнопка "На главную" - ВНИЗУ СТРАНИЦЫ -->
+    <div class="feature-card2">
+        <a href="{{ url_for('index') }}" class="color2">На главную</a>
+    </div>
+
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3>C&i</h3>
+                    <p>Проверка маркировки рекламного материала</p>
+                </div>
+                <div>
+                    <h4>Ссылки</h4>
+                    <a href="{{ url_for('index') }}">Главная</a><br>
+                    <a href="#features">Услуги</a><br>
+                    <a href="{{ url_for('help_page') }}">Помощь</a><br>
+                    <a href="{{ url_for('contacts') }}">Контакты</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

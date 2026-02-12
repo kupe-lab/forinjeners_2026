@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Детали проверки видео — C&i{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        .detail-container {
+            max-width: 900px;
+            margin: 120px auto 50px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+        }
+        .detail-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .detail-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #495057;
+        }
+        .detail-value {
+            color: #212529;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .video-preview {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .video-player {
+            max-width: 100%;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        
+        .risk-level {
+            font-weight: bold;
+        }
+        .risk-level.low {
+            color: #28a745;
+        }
+        .risk-level.medium {
+            color: #ffc107;
+        }
+        .risk-level.high {
+            color: #dc3545;
+        }
+        .marking-status.yes {
+            color: #28a745;
+        }
+        .marking-status.no {
+            color: #dc3545;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="detail-container">
+        <div class="detail-header">
+            <div class="detail-title">📹 Детали проверки видео</div>
+            <span class="status-badge status-{{ check.status }}">
+                {{ check.status }}
+            </span>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">ID проверки:</div>
+            <div class="detail-value">{{ check.id }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Имя файла:</div>
+            <div class="detail-value">{{ check.filename }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Размер файла:</div>
+            <div class="detail-value">{{ "%.2f"|format(check.file_size / 1024 / 1024) }} МБ</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Дата проверки:</div>
+            <div class="detail-value">{{ check.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">IP пользователя:</div>
+            <div class="detail-value">{{ check.user_ip }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Длительность видео:</div>
+            <div class="detail-value">{{ "%.1f"|format(check.video_duration) }} секунд</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Кадры/сек:</div>
+            <div class="detail-value">{{ "%.1f"|format(check.fps) }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Всего кадров:</div>
+            <div class="detail-value">{{ check.frame_count }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Проанализировано кадров:</div>
+            <div class="detail-value">{{ check.analyzed_frames }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Маркировка найдена:</div>
+            <div class="detail-value">
+                {% if check.has_marking %}
+                    <span class="marking-status yes">✅ Да</span>
+                {% else %}
+                    <span class="marking-status no">❌ Нет</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Уверенность:</div>
+            <div class="detail-value">{{ "%.0f"|format(check.confidence * 100) }}%</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Уровень риска:</div>
+            <div class="detail-value">
+                <span class="risk-level {{ check.risk_level }}">
+                    {{ check.risk_level }}
+                </span>
+            </div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Рекомендация:</div>
+            <div class="detail-value" style="color: #dc3545; font-weight: bold;">
+                {{ check.recommendation }}
+            </div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Найденные маркеры:</div>
+            <div class="detail-value">{{ check.found_markers }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">Признаки рекламы:</div>
+            <div class="detail-value">{{ check.ad_indicators }}</div>
+        </div>
+        
+        <div class="detail-row">
+            <div class="detail-label">User-Agent:</div>
+            <div class="detail-value" style="font-size: 0.85em; overflow-wrap: break-word;">
+                {{ check.user_agent[:100] }}...
+            </div>
+        </div>
+        
+        <div class="video-preview">
+            <h3>Предпросмотр видео:</h3>
+            <video class="video-player" controls>
+                <source src="{{ url_for('static', filename=check.filepath) }}" type="video/mp4">
+                Ваш браузер не поддерживает видео.
+            </video>
+        </div>
+        
+        <a href="{{ url_for('admin_video_history') }}" class="back-btn">← Назад к списку</a>
+    </div>
+{% endblock %}

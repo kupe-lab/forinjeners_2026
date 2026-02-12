@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Оставить отзыв — C&i{% endblock %}
+
+{% block extra_styles %}
+    <style>
+        .form-container {
+            max-width: 600px;
+            margin: 120px auto 50px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        .rating-group {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .rating-star {
+            font-size: 28px;
+            cursor: pointer;
+            color: #ddd;
+            transition: all 0.2s;
+        }
+        .rating-star:hover,
+        .rating-star.active {
+            color: #f39c12;
+            transform: scale(1.2);
+        }
+        button.submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            margin: 0 auto;
+        }
+        button.submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .flash-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .back-btn:hover {
+            background: #5a6268;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="form-container">
+        <h1 style="text-align: center; margin-bottom: 30px;">Оставить отзыв</h1>
+        
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-message">
+              {{ messages[0] }}
+            </div>
+          {% endif %}
+        {% endwith %}
+        
+        <form method="POST">
+            <div class="form-group">
+                <label for="name">Имя *</label>
+                <input type="text" id="name" name="name" required placeholder="Ваше имя">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email (необязательно)</label>
+                <input type="email" id="email" name="email" placeholder="your@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label>Оценка *</label>
+                <div class="rating-group" id="ratingGroup">
+                    <span class="rating-star" data-value="1">★</span>
+                    <span class="rating-star" data-value="2">★</span>
+                    <span class="rating-star" data-value="3">★</span>
+                    <span class="rating-star" data-value="4">★</span>
+                    <span class="rating-star" data-value="5">★</span>
+                </div>
+                <input type="hidden" name="rating" id="ratingInput" value="5" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Ваш отзыв *</label>
+                <textarea id="message" name="message" required placeholder="Расскажите о вашем опыте..."></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn">Отправить отзыв</button>
+        </form>
+        
+        <a href="{{ url_for('reviews_page') }}" class="back-btn">← Вернуться к отзывам</a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const stars = document.querySelectorAll('.rating-star');
+            const ratingInput = document.getElementById('ratingInput');
+            
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const value = this.getAttribute('data-value');
+                    ratingInput.value = value;
+                    
+                    stars.forEach(s => {
+                        if (s.getAttribute('data-value') <= value) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseover', function() {
+                    const value = this.getAttribute('data-value');
+                    stars.forEach(s => {
+                        if (s.getAttribute('data-value') <= value) {
+                            s.classList.add('active');
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseout', function() {
+                    const currentValue = ratingInput.value;
+                    stars.forEach(s => {
+                        s.classList.toggle('active', s.getAttribute('data-value') <= currentValue);
+                    });
+                });
+            });
+            
+            const initialValue = ratingInput.value;
+            stars.forEach(star => {
+                if (star.getAttribute('data-value') <= initialValue) {
+                    star.classList.add('active');
+                }
+            });
+        });
+    </script>
+{% endblock %}

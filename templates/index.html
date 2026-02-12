@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Главная — C&i{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <div class="container">
+            <h1>Обезопасить себя от нарушений</h1>
+            <p>Полная защита авторских прав</p>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="container">
+            <h2 style="text-align: center;">Наши услуги</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Проверка аккаунта на маркировку рекламы</h3>
+                </div>
+                <div class="feature-card">
+                    <h3>Немаркированный материал</h3>
+                </div>
+                <div class="feature-card">
+                    <h3>Отправка немаркированного материала</h3>
+                </div>
+            </div>
+
+            <div class="feature-card1">
+                <a href="{{ url_for('grovrka') }}" class="color">выполнить проверку</a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

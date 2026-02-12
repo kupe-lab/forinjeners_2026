@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Контакты — C&i{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div style="margin-top: 120px; padding: 40px; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+            <h1 style="text-align: center; margin-bottom: 30px;">📞 Контакты</h1>
+            
+            <div style="margin-top: 20px;">
+                <h3>📧 Email:</h3>
+                <p>support@c-i.com</p>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3>📱 Телефон:</h3>
+                <p>+7 (495) 123-45-67</p>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3>📍 Адрес:</h3>
+                <p>г. Москва, ул. Тверская, д. 1</p>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3>⏰ Режим работы:</h3>
+                <p>Пн-Пт: 9:00 - 18:00</p>
+                <p>Сб-Вс: выходные</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="feature-card2" style="margin-top: 80px;">
+        <a href="{{ url_for('index') }}" class="color2">На главную</a>
+    </div>
+{% endblock %}
